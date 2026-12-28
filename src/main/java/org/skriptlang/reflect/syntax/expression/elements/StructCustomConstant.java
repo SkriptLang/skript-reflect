@@ -8,20 +8,17 @@ import ch.njol.skript.lang.util.SimpleEvent;
 import ch.njol.util.StringUtils;
 import com.btk5h.skriptmirror.SkriptMirror;
 import org.skriptlang.reflect.syntax.CustomSyntaxStructure;
-import com.btk5h.skriptmirror.util.SkriptReflection;
 import com.btk5h.skriptmirror.util.SkriptUtil;
 import org.skriptlang.reflect.syntax.expression.ConstantGetEvent;
 import org.skriptlang.reflect.syntax.expression.ConstantSyntaxInfo;
 import org.skriptlang.skript.lang.entry.EntryContainer;
 import org.skriptlang.skript.lang.entry.EntryValidator;
+import org.skriptlang.skript.lang.script.Script;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Spliterator;
-import java.util.Spliterators;
-import java.util.stream.StreamSupport;
 
 public class StructCustomConstant extends CustomSyntaxStructure<ConstantSyntaxInfo> {
 
@@ -55,7 +52,7 @@ public class StructCustomConstant extends CustomSyntaxStructure<ConstantSyntaxIn
 
 	@Override
 	public boolean init(Literal<?>[] args, int matchedPattern, SkriptParser.ParseResult parseResult, EntryContainer entryContainer) {
-		String option = parseResult.regexes.get(0).group();
+		String option = parseResult.regexes.getFirst().group();
 
 		SectionNode sectionNode = entryContainer.get("get", SectionNode.class, false);
 		getParser().setCurrentEvent("custom constant getter", ConstantGetEvent.class);
@@ -69,13 +66,11 @@ public class StructCustomConstant extends CustomSyntaxStructure<ConstantSyntaxIn
 	private static void computeOption(String option, Trigger getter) {
 		ConstantGetEvent constantEvent = new ConstantGetEvent(0, null);
 		getter.execute(constantEvent);
-		// Get result as a string
 		String result = StringUtils.join(constantEvent.getOutput());
 
-		// Get options of current script, and add it to that
-		SkriptReflection.getOptions(ParserInstance.get().getCurrentScript())
-			.put(option, result);
+		// set the option
+		Script script = ParserInstance.get().getCurrentScript();
+		Skript.instance().registry(OptionRegistry.class).getOrCreateLocalOptions(script).set(option, result);
 	}
 
 }
-

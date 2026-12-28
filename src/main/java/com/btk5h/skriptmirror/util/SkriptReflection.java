@@ -1,6 +1,5 @@
 package com.btk5h.skriptmirror.util;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.SkriptConfig;
 import ch.njol.skript.classes.ClassInfo;
 import ch.njol.skript.config.Node;
@@ -8,18 +7,11 @@ import ch.njol.skript.config.Option;
 import ch.njol.skript.config.SectionNode;
 import ch.njol.skript.expressions.base.EventValueExpression;
 import ch.njol.skript.lang.DefaultExpression;
-import ch.njol.skript.lang.ExpressionInfo;
-import ch.njol.skript.lang.SyntaxElementInfo;
 import ch.njol.skript.registrations.Classes;
-import ch.njol.skript.structures.StructOptions;
 import ch.njol.skript.variables.Variables;
 import com.btk5h.skriptmirror.SkriptMirror;
 import org.bukkit.event.Event;
-import org.skriptlang.reflect.syntax.CustomSyntaxStructure;
 import org.skriptlang.reflect.syntax.event.elements.ExprReplacedEventValue;
-import org.skriptlang.skript.lang.script.Script;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import org.skriptlang.skript.registration.SyntaxRegistry;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -37,7 +29,6 @@ public class SkriptReflection {
 	private static Method VARIABLES_MAP_COPY;
 	private static Field DEFAULT_EXPRESSION;
 	private static Field PARSED_VALUE;
-	private static Field OPTIONS;
 
 	static {
 		Field _FIELD;
@@ -91,13 +82,6 @@ public class SkriptReflection {
 				"therefore and/or warnings won't be suppressed");
 		}
 
-		try {
-			_FIELD = StructOptions.OptionsData.class.getDeclaredField("options");
-			_FIELD.setAccessible(true);
-			OPTIONS = _FIELD;
-		} catch (NoSuchFieldException e) {
-			warning("Skript's options field could not be resolved, computed options won't work");
-		}
 	}
 
 	private static void warning(String message) {
@@ -240,32 +224,6 @@ public class SkriptReflection {
 			} catch (IllegalAccessException e) {
 				throw new RuntimeException();
 			}
-		}
-	}
-
-	/**
-	 * Gets the modifiable options map from an options data object.
-	 *
-	 * @param script the script to get the options from.
-	 * @return the modifiable options map.
-	 *
-	 * @throws NullPointerException if the given options data object is null.
-	 * @throws IllegalStateException if skript-reflect could not find the modifiable options map.
-	 */
-	public static Map<String, String> getOptions(Script script) {
-		if (script == null)
-			throw new NullPointerException();
-
-		if (OPTIONS == null)
-			throw new IllegalStateException("OPTIONS field not initialized, computed options cannot be used");
-
-		StructOptions.OptionsData optionsData = script.getData(StructOptions.OptionsData.class,
-			StructOptions.OptionsData::new);
-
-		try {
-			return (Map<String, String>) OPTIONS.get(optionsData);
-		} catch (IllegalAccessException e) {
-			throw new IllegalStateException(e); // setAccessible called
 		}
 	}
 
