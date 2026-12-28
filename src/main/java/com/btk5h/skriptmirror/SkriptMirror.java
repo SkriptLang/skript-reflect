@@ -102,7 +102,7 @@ public class SkriptMirror extends JavaPlugin {
 			Map<String, Integer> entry = new HashMap<>();
 			entry.put(version.toString(), 1);
 
-			map.put("" + version.getMajor() + "." + version.getMinor(), entry);
+			map.put(version.getMajor() + "." + version.getMinor(), entry);
 
 			return map;
 		}));
